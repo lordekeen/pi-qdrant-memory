@@ -50,7 +50,8 @@ export interface SettingsListCtor {
 
 export interface SettingsListInstance {
   updateValue(id: string, newValue: string): void;
-  render(width: number): string[];
+  /** `readonly` since pi 1.6.0 — the host returns its cached lines. */
+  render(width: number): readonly string[];
   handleInput(data: string): void;
   invalidate(): void;
 }
@@ -105,7 +106,7 @@ export interface HostModules {
   keyText?: (binding: string) => string;
 }
 
-let host: HostModules = {};
+const host: HostModules = {};
 
 /** The resolved host bundle — read fresh by every consumer so a component that
  *  resolves late (or not at all) is visible immediately, with no re-import. */

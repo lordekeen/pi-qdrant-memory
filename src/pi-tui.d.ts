@@ -12,9 +12,15 @@ declare module "@earendil-works/pi-tui" {
   /**
    * Host component contract (`pi-tui/dist/tui.d.ts`, `Component`): `render` and
    * `invalidate` are required by the host, `handleInput` is optional.
+   *
+   * `render` returns `readonly string[]` since pi 1.6.0: the host may hand back
+   * a CACHED array that callers must not modify (its own `Container` reuses the
+   * array while its children are unchanged). Declaring it mutable here would
+   * let a caller push into the host's cache — the exact breakage that release
+   * warned extensions about.
    */
   export interface Component {
-    render(width: number): string[];
+    render(width: number): readonly string[];
     handleInput?(data: string): void;
     invalidate(): void;
   }
@@ -53,7 +59,7 @@ declare module "@earendil-works/pi-tui" {
     setText(text: string): void;
     setCustomBgFn(customBgFn?: (text: string) => string): void;
     invalidate(): void;
-    render(width: number): string[];
+    render(width: number): readonly string[];
   }
 
   export interface InputOptions {
@@ -107,7 +113,7 @@ declare module "@earendil-works/pi-tui" {
     updateValue(id: string, newValue: string): void;
     selectItem(id: string): void;
     invalidate(): void;
-    render(width: number): string[];
+    render(width: number): readonly string[];
     handleInput(data: string): void;
   }
 

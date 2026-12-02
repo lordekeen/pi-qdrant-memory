@@ -278,7 +278,7 @@ export class ValuePrompt implements SettingsComponent {
     this.promptLine = valuePromptText(deps.promptText, deps.currentValue);
   }
 
-  render(width: number): string[] {
+  render(width: number): readonly string[] {
     return [this.deps.theme.fg("dim", this.promptLine), ...this.input.render(width)];
   }
 
@@ -454,7 +454,10 @@ class SettingsScreen implements SettingsComponent {
     this.border = host.DynamicBorder ? new host.DynamicBorder() : undefined;
   }
 
-  render(width: number): string[] {
+  /** The host contract is `readonly string[]` (pi 1.6.0): with no border and no
+   *  hint this returns the host `SettingsList`'s CACHED array by reference, so
+   *  the readonly type is what stops a future edit from mutating it in place. */
+  render(width: number): readonly string[] {
     const lines = this.list.render(width);
     const hint = this.hintLine();
     if (!this.border) return hint === undefined ? lines : [...lines, hint];

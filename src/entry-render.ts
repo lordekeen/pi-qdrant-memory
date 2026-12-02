@@ -35,9 +35,12 @@ const EXPAND_KEYBINDING = "app.tools.expand";
  * fallback key string (#53). */
 const EXPAND_HINT_DESCRIPTION = "to expand";
 
-/** The slice of a pi-tui component this renderer produces. */
+/** The slice of a pi-tui component this renderer produces. `render` is
+ *  `readonly string[]` because that is the host contract since pi 1.6.0: a
+ *  component may return a CACHED array, so consumers must copy before mutating.
+ *  Nothing in this repo mutates render output; the type keeps it that way. */
 export interface EntryComponent {
-  render(width: number): string[];
+  render(width: number): readonly string[];
   invalidate(): void;
 }
 
