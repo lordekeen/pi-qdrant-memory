@@ -5,6 +5,13 @@ follow [semantic versioning](https://semver.org/); releases are cut
 automatically from [conventional commits](https://www.conventionalcommits.org/)
 by [release-please](.github/workflows/release-please.yml).
 
+## [0.6.3](https://github.com/lordekeen/pi-qdrant-memory/compare/v0.6.2...v0.6.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **types:** follow pi 1.6 readonly render contract ([013340b](https://github.com/lordekeen/pi-qdrant-memory/commit/013340be9669e4014e7cd67074a9a27855a18ab1))
+
 ## [0.6.2](https://github.com/lordekeen/pi-qdrant-memory/compare/v0.6.1...v0.6.2) (2026-10-05)
 
 
