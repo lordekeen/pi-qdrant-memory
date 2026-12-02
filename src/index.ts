@@ -503,14 +503,14 @@ export function wireApi(api: WireApi, rt: RuntimeDeps): () => void {
 // ── Real pi adapter ──────────────────────────────────────────────────────────
 //
 // The subset of the real pi ExtensionAPI this extension uses, verified against
-// the installed @earendil-works/pi-coding-agent package types:
+// the installed @earendil-works/pi-coding-agent package types (pi 1.7.0):
 //   - registerTool(toolDefinition)
 //   - registerCommand(name, { description, handler(args: string, ctx) })
 //   - on(event, handler) — handler receives (event, ctx); the returned
 //     `() => void` unsubscribes that one handler (#55 — the host DOES return an
 //     unsubscribe: `on(event: "session_start", ...): () => void` in
-//     `dist/core/extensions/types.d.ts:1146`, implemented as a real removal from
-//     the per-extension handler map in `dist/core/extensions/loader.js:213-227`)
+//     `dist/core/extensions/types.d.ts:1239`, implemented as a real removal from
+//     the per-extension handler map in `dist/core/extensions/loader.js:221-238`)
 //   - appendEntry(customType, data) + registerEntryRenderer(customType, renderer)
 //     — slash-command output goes here: custom entries are rendered in the TUI
 //     transcript but DO NOT participate in LLM context (unlike sendMessage,
@@ -534,7 +534,7 @@ interface PiSurface {
 }
 
 /** The `ctx.ui` slice this extension ever touches, structurally typed against
- *  the host's `ExtensionUIContext` (`dist/core/extensions/types.d.ts:70-190`). */
+ *  the host's `ExtensionUIContext` (`dist/core/extensions/types.d.ts:88`). */
 interface ExtensionUiLike {
   setStatus?(key: string, text: string | undefined): void;
   select?(title: string, options: string[]): Promise<string | undefined>;
@@ -553,13 +553,13 @@ function uiFromCtx(ctx: unknown): ExtensionUiLike | undefined {
  *
  * `hasUI` is the host's OWN "dialogs are real" predicate and `mode` its own
  * "terminal-only UI is real" predicate (`ExtensionContext.mode`/`hasUI`,
- * `dist/core/extensions/types.d.ts:216-219`; true in TUI and rpc, and `mode`
+ * `dist/core/extensions/types.d.ts:242-244`; true in TUI and rpc, and `mode`
  * is exactly `"tui" | "rpc" | "json" | "print"`). This replaces the old
  * duck-typed `typeof ui.select === "function"` probe, which could only ever
  * guess what those two flags already state.
  *
  * `custom` is offered ONLY for `mode === "tui"`: rpc implements the dialog trio
- * but its `custom` is `async () => undefined` (`dist/modes/rpc/rpc-mode.js`),
+ * but its `custom` is `async () => undefined` (`dist/modes/rpc/rpc-mode.js:157`),
  * so exposing it there would mount a modal that never opens and never resolves.
  */
 function commandUiFromCtx(ctx: unknown): { view: CommandUi; ui: ExtensionUiLike | undefined } | undefined {
@@ -675,7 +675,7 @@ export default async function factory(api: unknown): Promise<void> {
         handler: async (args: string, ctx: unknown) => {
           // #56: bind the LIVE ctx for this invocation. `RegisteredCommand.handler`
           // is `(args: string, ctx: ExtensionCommandContext) => Promise<void>`
-          // (`dist/core/extensions/types.d.ts:1133`), so the decision is made from
+          // (`dist/core/extensions/types.d.ts:1226`), so the decision is made from
           // the ctx the host just handed us — never from a previously captured one.
           const invocation = commandUiFromCtx(ctx);
           if (invocation) {
@@ -719,7 +719,7 @@ export default async function factory(api: unknown): Promise<void> {
 
   // #55: the cleanup is no longer dropped. The host discards a factory's return
   // value (`initializeExtension`: `await factory(load.api)` with nothing bound,
-  // `dist/core/extensions/loader.js:505-517`) and `ExtensionFactory`'s type is
+  // `dist/core/extensions/loader.js:536-541`) and `ExtensionFactory`'s type is
   // `(pi) => void | Promise<void>`, so there is no return-value hook to hang
   // teardown on. `session_shutdown` IS the host's teardown event — pi emits it
   // from `teardownCurrent`/`dispose` (`agent-session-runtime.ts`) and pi's own
@@ -727,7 +727,7 @@ export default async function factory(api: unknown): Promise<void> {
   //
   // Safety of unsubscribing from inside a handler: the runner dispatches from a
   // snapshot (`snapshotEventHandlers` copies the handler arrays,
-  // `dist/core/extensions/runner.js:807-830`), so removing handlers mid-emit
+  // `dist/core/extensions/runner.js:88,830`), so removing handlers mid-emit
   // cannot skip a sibling that has not run yet — in mode1 the shutdown-time
   // ingest is registered first and therefore still runs. Registering this AFTER
   // `wireApi` guarantees that ordering. On a session switch pi reloads the whole

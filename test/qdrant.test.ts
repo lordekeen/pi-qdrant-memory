@@ -24,7 +24,7 @@ const payload: PointPayload = {
 };
 
 function addIndexRoutes(routes: Map<string, (u: string, i: RequestInit) => Response>, hits: Array<{ field: string; body: { field_name: string; field_schema: string } }> = []): void {
-  // Correct Qdrant API (live-verified on 1.19.1): PUT /collections/{name}/index
+  // Correct Qdrant API (live-verified on 1.20.3 and 1.19.1): PUT /collections/{name}/index
   // with {field_name, field_schema} — the old path-style route 404s.
   routes.set("PUT http://qdrant:6333/collections/pi-mem-abc/index", (_u, i) => {
     const body = JSON.parse(String(i.body)) as { field_name: string; field_schema: string };

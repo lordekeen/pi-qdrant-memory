@@ -218,7 +218,7 @@ export class QdrantClient implements QdrantLike {
    * Qdrant side; failures are logged and never fatal — search and upsert work
    * unindexed, just slower.
    *
-   * Request shape verified against live Qdrant 1.19.1: `PUT /collections/{name}/index`
+   * Request shape verified against live Qdrant 1.20.3 (and 1.19.1): `PUT /collections/{name}/index`
    * with `{field_name, field_schema}`. The previously-shipped path-style route
    * (`/index/{field}`) returns 404 on current Qdrant and never created anything
    * (review finding 2 — a plan-level bug faithfully implemented). */
