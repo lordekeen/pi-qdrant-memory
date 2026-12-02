@@ -168,7 +168,9 @@ export class QdrantClient implements QdrantLike {
             .result.config.params.vectors;
           // Defensive: named-vector configs have no top-level `size` — treat as a mismatch.
           const size = typeof vectors?.size === "number" ? vectors.size : undefined;
-          if (size !== dim) {
+          if (size === dim) {
+            outcome = "exists";
+          } else {
             if (onMismatch === "error") {
               throw new DimensionMismatchError(name, size, dim);
             }
@@ -180,8 +182,6 @@ export class QdrantClient implements QdrantLike {
             await this.request("DELETE", `/collections/${enc}`);
             await this.createCollection(enc, dim);
             outcome = "recreated";
-          } else {
-            outcome = "exists";
           }
         }
         await this.createPayloadIndexes(enc, name);
